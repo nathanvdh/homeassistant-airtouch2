@@ -15,6 +15,7 @@ from homeassistant.data_entry_flow import FlowResult
 from homeassistant.exceptions import HomeAssistantError
 
 from .const import DOMAIN
+from .helpers import async_wait_for_units
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -31,12 +32,14 @@ async def validate_input(hass: HomeAssistant, data: dict[str, Any]) -> dict[str,
 
         client.run()
 
-        await client.wait_for_ac()
-        if not client.aircons_by_id:
+        if not await async_wait_for_units(client):
             raise NoUnits
 
         # Return info that you want to store in the config entry.
-        return {"title": "Airtouch 2 Control System"}
+        name = client.system_name.strip()
+        if not name or name == "UNKNOWN":
+            name = data[CONF_HOST]
+        return {"title": f"AirTouch 2 {name}"}
     finally:
         await client.stop()
 
@@ -56,6 +59,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             )
 
         errors = {}
+        self._async_abort_entries_match({CONF_HOST: user_input[CONF_HOST]})
 
         try:
             info = await validate_input(self.hass, user_input)
@@ -79,4 +83,4 @@ class CannotConnect(HomeAssistantError):
 
 
 class NoUnits(HomeAssistantError):
-    """Error to indicate there are no AC units found."""
+    """Error to indicate there are no AC units or zones found."""

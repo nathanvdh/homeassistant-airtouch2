@@ -7,7 +7,7 @@
         },
         "error": {
             "cannot_connect": "Failed to connect",
-            "no_units": "No AC units were found"
+            "no_units": "No AC units or zones were found"
         },
         "step": {
             "confirm": {
