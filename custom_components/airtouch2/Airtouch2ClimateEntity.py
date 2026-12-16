@@ -8,9 +8,10 @@ from homeassistant.components.climate import (
     HVACMode,
 )
 from homeassistant.const import ATTR_TEMPERATURE, PRECISION_WHOLE, UnitOfTemperature
+from homeassistant.config_entries import ConfigEntry
 from homeassistant.helpers.entity import DeviceInfo
 
-from .const import DOMAIN
+from .helpers import controller_device_info
 from .conversions import (
     AT2_TO_HA_FAN_SPEED,
     AT2_TO_HA_MODE,
@@ -29,6 +30,7 @@ class Airtouch2ClimateEntity(ClimateEntity):
     # Entity attributes:
     #
     _attr_should_poll: bool = False
+    _attr_has_entity_name: bool = True
 
     #
     # ClimateEntity attributes:
@@ -37,10 +39,12 @@ class Airtouch2ClimateEntity(ClimateEntity):
     _attr_target_temperature_step: float = 1.0
     _attr_native_temperature_unit: str = UnitOfTemperature.CELSIUS
 
-    def __init__(self, airtouch2_aircon: At2Aircon) -> None:
+    def __init__(self, airtouch2_aircon: At2Aircon, entry: ConfigEntry) -> None:
         """Initialize the climate device."""
         _LOGGER.debug(f"Initializing climate device '{airtouch2_aircon.info.name}'")
         self._ac = airtouch2_aircon
+        self._entry = entry
+        self._entry_id = entry.entry_id
 
     #
     # Entity overrides:
@@ -49,7 +53,7 @@ class Airtouch2ClimateEntity(ClimateEntity):
     @property
     def unique_id(self) -> str:
         """Return unique ID for this device."""
-        return f"at2_ac_{self._ac.info.number}"
+        return f"{self._entry_id}_ac_{self._ac.info.number}"
 
     @property
     def name(self):
@@ -59,12 +63,7 @@ class Airtouch2ClimateEntity(ClimateEntity):
     @property
     def device_info(self) -> DeviceInfo:
         """Return device info for this device."""
-        return DeviceInfo(
-            identifiers={(DOMAIN, self.unique_id)},
-            name=self.name,
-            manufacturer="Polyaire",
-            model="Airtouch 2",
-        )
+        return controller_device_info(self._entry)
 
     async def async_added_to_hass(self) -> None:
         """Call when entity is added."""

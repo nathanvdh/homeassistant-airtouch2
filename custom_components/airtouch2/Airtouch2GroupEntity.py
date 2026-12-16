@@ -5,9 +5,10 @@ from typing import Any, final
 
 from airtouch2.at2 import At2Group
 from homeassistant.components.fan import FanEntity, FanEntityFeature
+from homeassistant.config_entries import ConfigEntry
 from homeassistant.helpers.entity import DeviceInfo
 
-from .const import DOMAIN
+from .helpers import controller_device_info
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -20,10 +21,13 @@ class AirTouch2GroupEntity(FanEntity):
     # Entity attributes:
     #
     _attr_should_poll: bool = False
+    _attr_has_entity_name: bool = True
 
-    def __init__(self, group: At2Group) -> None:
+    def __init__(self, group: At2Group, entry: ConfigEntry) -> None:
         """Initialize the fan entity."""
         self._group = group
+        self._entry = entry
+        self._entry_id = entry.entry_id
 
     #
     # Entity overrides:
@@ -32,7 +36,7 @@ class AirTouch2GroupEntity(FanEntity):
     @property
     def unique_id(self) -> str:
         """Return unique ID for this device."""
-        return f"airtouch2_group_{self._group.info.number}"
+        return f"{self._entry_id}_group_{self._group.info.number}"
 
     @property
     def name(self):
@@ -42,12 +46,7 @@ class AirTouch2GroupEntity(FanEntity):
     @property
     def device_info(self) -> DeviceInfo:
         """Return device info for this device."""
-        return DeviceInfo(
-            identifiers={(DOMAIN, self.unique_id)},
-            name=self.name,
-            manufacturer="Polyaire",
-            model="Airtouch 2",
-        )
+        return controller_device_info(self._entry)
 
     async def async_added_to_hass(self) -> None:
         """Call when entity is added."""

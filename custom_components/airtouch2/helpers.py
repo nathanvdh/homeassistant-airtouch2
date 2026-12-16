@@ -5,6 +5,10 @@ from __future__ import annotations
 import asyncio
 
 from airtouch2.at2 import At2Client
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.helpers.device_registry import DeviceInfo
+
+from .const import DOMAIN
 
 DISCOVERY_TIMEOUT = 10
 
@@ -31,3 +35,13 @@ async def async_wait_for_units(
         unsub_ac()
         unsub_group()
     return bool(client.aircons_by_id or client.groups_by_id)
+
+
+def controller_device_info(entry: ConfigEntry) -> DeviceInfo:
+    """Return the device that all entities of one controller belong to."""
+    return DeviceInfo(
+        identifiers={(DOMAIN, entry.entry_id)},
+        name=entry.title,
+        manufacturer="Polyaire",
+        model="AirTouch 2",
+    )
