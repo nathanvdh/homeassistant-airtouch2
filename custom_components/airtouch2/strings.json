@@ -18,7 +18,7 @@
     },
     "error": {
       "cannot_connect": "[%key:common::config_flow::error::cannot_connect%]",
-      "no_units": "No AC units were found"
+      "no_units": "No AC units or zones were found"
     }
   }
 }
