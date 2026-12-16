@@ -25,7 +25,7 @@ async def async_setup_entry(
     _LOGGER.debug("Setting up AirTouch 2 group entities")
     airtouch2_client: At2Client = hass.data[DOMAIN][config_entry.entry_id]
     entities: list[FanEntity] = [
-        AirTouch2GroupEntity(group) for group in airtouch2_client.groups_by_id.values()
+        AirTouch2GroupEntity(group, config_entry) for group in airtouch2_client.groups_by_id.values()
     ]
 
     if entities:
